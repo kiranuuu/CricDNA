@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "CricDNA — Your game, decoded",
+  "short_name": "CricDNA",
+  "description": "Your cricket performance workspace. Explore technique, professional player references, training and personalized practice.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c1315",
+  "theme_color": "#0c1315",
+  "lang": "en-IN",
+  "prefer_related_applications": false,
+  "categories": ["sports", "education"],
+  "icons": [
+    {"src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

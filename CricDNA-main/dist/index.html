@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1315"><meta name="description" content="CricDNA cricket coaching prototype. Find your cricket DNA, analyze technique, and build your next practice plan."><title>CricDNA — Your game, decoded.</title><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png"><link rel="apple-touch-icon" href="/assets/icons/icon-192.png"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#overview"><span class="brand-mark"><i></i><i></i><i></i></span><span>cric<span>DNA</span><small>ATHLETE INTELLIGENCE</small></span></a>
+<div class="workspace"><span class="workspace-icon">◈</span><div><b>Athlete workspace</b><small>Personal coaching</small></div><span>⌄</span></div>
+<div class="nav-label">WORKSPACE</div>
+<nav id="nav">
+<button data-page="overview"><span>▦</span> Overview</button>
+<button data-page="analysis"><span>◎</span> Action analysis</button>
+<button data-page="match"><span>◇</span> Pro player match</button>
+<button data-page="coach"><span>✳</span> AI coach</button>
+<button data-page="training"><span>◉</span> Training plan</button>
+<button data-page="progress"><span>↗</span> My progress</button>
+</nav>
+<div class="nav-label">PREFERENCES</div>
+<nav><button data-page="profile"><span>⚙</span> Athlete profile</button></nav>
+<div class="sidebar-bottom"><div class="product-note"><span class="dot"></span> Product prototype<br><small>Preview with example data</small></div><button class="account" data-page="profile"><span class="avatar">SB</span><span><b id="sideName">Sai Balaji</b><small>Athlete</small></span><span>⋯</span></button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb"><button class="mobile-menu icon-btn" id="menuBtn" aria-label="Open menu">☰</button><span>My workspace</span><span class="slash">/</span><b id="crumb">Overview</b></div><div class="header-actions"><button type="button" class="install-app-btn" id="installAppBtn" aria-label="Install CricDNA"> <span aria-hidden="true">↓</span> Install</button><span class="demo-badge"><span class="dot"></span> Demo workspace</span><button class="icon-btn" id="infoBtn" title="About this prototype" aria-label="About this prototype">ⓘ</button><button class="avatar header-avatar" data-page="profile" aria-label="Athlete profile">SB</button></div></header>
+<div id="app" class="content"></div>
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<dialog id="installAppDialog"><div class="modal-header"><h2>Install CricDNA</h2><button type="button" class="icon-btn" id="installDialogClose" aria-label="Close install instructions">×</button></div><p>Open CricDNA in Chrome while connected to the internet. Tap the three-dot menu, select <b>Install and create shortcut</b>, then choose <b>Install</b>.</p><p>If Chrome does not offer installation yet, refresh the live page and interact with the site for about 30 seconds. On iPhone, use Safari’s Share menu and Add to Home Screen.</p><p>Installation creates a standalone web app. Sign-in and online access to your private workspace may still be needed.</p></dialog>
+<script src="lab.js"></script><script src="bowling-lab.js"></script><script src="pose-engine.js"></script><script src="app.js"></script><script src="install.js"></script>
+</body>
+</html>

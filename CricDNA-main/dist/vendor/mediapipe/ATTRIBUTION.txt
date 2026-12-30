@@ -1,0 +1,6 @@
+MediaPipe Tasks Vision v0.10.21 (Google), Apache License 2.0.
+Source: https://github.com/google-ai-edge/mediapipe
+Distribution: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/
+Pose Landmarker Lite float16 version 1, from the official MediaPipe model distribution.
+Model: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+The model estimates human pose landmarks. CricDNA applies its own movement measurements and heuristic labels, not a trained cricket action classifier.
