@@ -26,7 +26,8 @@ function angle(a,b,c){
 function armInclination(f,side,part='arm'){
  const i=ids[side],a=point(f,part==='forearm'?i.e:i.s),b=point(f,i.w);
  if(!a||!b)return null;
- return Math.acos(Math.max(-1,Math.min(1,(a.y-b.y)/(Math.hypot(a.x-b.x,a.y-b.y)||1))))*180/Math.PI;
+ const length=Math.hypot(a.x-b.x,a.y-b.y);
+ return length>.000001?Math.acos(Math.max(-1,Math.min(1,(a.y-b.y)/length)))*180/Math.PI:null;
 }
 function metrics(f,arm){
  const a=ids[arm],b=ids[other(arm)],w=f?.landmarks?.[a.w],head=f?.landmarks?.[0];
@@ -35,7 +36,7 @@ function metrics(f,arm){
   leftKnee:angle(point(f,23),point(f,25),point(f,27)),rightKnee:angle(point(f,24),point(f,26),point(f,28)),
   trunk:f.lean,frontKnee:arm==='right'?angle(point(f,23),point(f,25),point(f,27)):angle(point(f,24),point(f,26),point(f,28)),
   wristX:ok(w)?n(w.x*100):null,wristY:ok(w)?n(w.y*100):null,
-  wristHeight:ok(w)&&ok(head)?n((head.y-w.y)/f.scale):null,stance:Number.isFinite(f.stance)?n(f.stance):null};
+  wristHeight:ok(w)&&ok(head)&&Number.isFinite(f.scale)&&f.scale>.000001?n((head.y-w.y)/f.scale):null,stance:Number.isFinite(f.stance)?n(f.stance):null};
 }
 function best(frames,lo,hi,score){
  let result=null,b=-Infinity;

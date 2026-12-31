@@ -1,0 +1,12 @@
+{
+  "name": "cricdna-validation",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Regression checks for CricDNA pose and phase geometry",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
