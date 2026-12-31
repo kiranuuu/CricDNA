@@ -55,7 +55,7 @@ Node.js 20 or newer is recommended. No npm dependencies are needed for the synth
 npm test
 ```
 
-The tests exercise joint geometry, aspect-ratio correction, low-confidence landmarks, missing phase measurements, manual ball marks and rejection of insufficient samples. They are deterministic synthetic fixtures; they do not measure real-world pose-model accuracy.
+The tests exercise joint geometry, aspect-ratio correction, low-confidence landmarks, missing phase measurements, manual ball marks and rejection of insufficient samples. They are deterministic synthetic fixtures; they do not measure real-world pose-model accuracy. Additional geometric checks exercise translation, uniform scaling, mirrored left/right landmarks, aspect-ratio correction, pre/post-release boundaries and invalid manual phase selections.
 
 ## Repository layout
 
@@ -70,6 +70,7 @@ CricDNA-main/
     vendor/mediapipe/   Bundled model and runtime
 docs/validation.md       Evaluation protocol
 tests/pose.test.cjs      Regression tests
+tests/pose-regression.cjs  Geometry invariance and phase-window checks
 ```
 
 ## Limits and next steps

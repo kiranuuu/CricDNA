@@ -1,33 +1,19 @@
-// Synthetic fixtures: algorithm regressions, not sports validation.
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const window = {};
-const context = vm.createContext({window});
-for (const name of ['pose-engine.js','bowling-lab.js']) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'CricDNA-main', 'dist', name), 'utf8'), context, {filename:name});
+// Invariance checks on synthetic pose geometry, not real athlete performance validation.
+const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const window={};const ctx=vm.createContext({window});for(const name of ['pose-engine.js','bowling-lab.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','CricDNA-main','dist',name),'utf8'),ctx,{filename:name});
+function fixture(){
+ const pts=Array.from({length:33},()=>({x:0,y:0,visibility:0,presence:0}));
+ const config={0:[.5,.15],11:[.43,.28],12:[.57,.3],13:[.38,.42],14:[.64,.22],15:[.37,.55],16:[.69,.08],23:[.46,.52],24:[.56,.53],25:[.42,.69],26:[.62,.7],27:[.44,.85],28:[.59,.89]};
+ for(const [i,[x,y]] of Object.entries(config))pts[i]={x,y,visibility:1,presence:1};return pts;
 }
-function fixture(t,wristY=.55,visibility=1){
-  const landmarks=Array.from({length:33},()=>({x:.5,y:.5,visibility:1,presence:1}));
-  const points={0:[.5,.18],11:[.44,.3],12:[.56,.3],13:[.42,.42],14:[.56,.42],15:[.42,.54],16:[.60,wristY],23:[.46,.52],24:[.54,.52],25:[.46,.70],26:[.54,.70],27:[.46,.88],28:[.54,.88]};
-  for(const [i,[x,y]] of Object.entries(points)) landmarks[i]={x,y,visibility:1,presence:1};
-  landmarks[16].visibility=visibility;
-  return landmarks;
+function invariantChecks(pose,bowling){
+ const results=[];const assert=(b,m)=>{if(!b)throw Error(m);};const near=(a,b)=>assert(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-7,a+' != '+b);const test=(name,fn)=>{fn();results.push(name)};
+ const keys=['lean','lElbow','rElbow','lKnee','rKnee','stance','hands','lHigh','rHigh'];
+ test('normalized geometry is translation-invariant for 20 seeded shifts',()=>{const pts=fixture(),base=pose.frameMetrics(pts,1,0);for(let i=0;i<20;i++){const shift=pts.map(p=>({...p,x:p.x+.01*i,y:p.y-.008*i}));const f=pose.frameMetrics(shift,1,0);for(const k of keys)near(f[k],base[k]);}});
+ test('normalized geometry is scale-invariant for 15 uniform scales',()=>{const pts=fixture(),base=pose.frameMetrics(pts,1,0);for(let i=0;i<15;i++){const s=.55+i*.06,f=pose.frameMetrics(pts.map(p=>({...p,x:.4+(p.x-.4)*s,y:.4+(p.y-.4)*s})),1,0);for(const k of keys)near(f[k],base[k]);}});
+ test('left-right mirrored landmarks swap the joint angles and wrist metrics',()=>{const pts=fixture(),base=pose.frameMetrics(pts,1,0),p=pts.map(z=>({...z,x:1-z.x}));for(const [l,r] of [[11,12],[13,14],[15,16],[23,24],[25,26],[27,28]])[p[l],p[r]]=[p[r],p[l]];const f=pose.frameMetrics(p,1,0);near(f.lElbow,base.rElbow);near(f.rElbow,base.lElbow);near(f.lKnee,base.rKnee);near(f.rKnee,base.lKnee);near(f.lHigh,base.rHigh);near(f.rHigh,base.lHigh);near(f.lean,base.lean);});
+ test('phase candidates respect pre/post release windows',()=>{const frames=[.6,.51,.31,.08,.45,.62].map((y,i)=>{const p=fixture();p[16].y=y;return pose.frameMetrics(p,1,i*.2);});const phases=bowling.makePhases(frames,'right'),r=phases.find(x=>x.id==='release');assert(r.index===3,'Expected peak wrist sample');for(const p of phases){if(p.index===null||p.id==='release')continue;assert(p.id==='follow'?p.index>r.index:p.index<r.index,'Invalid phase timing '+p.id);}});
+ test('invalid phase override preserves existing choices',()=>{const f=pose.frameMetrics(fixture(),1,0),phases=bowling.makePhases([f],'right');assert(bowling.replacePhase(phases,'not-a-phase',[f],0,'right')===phases,'Unexpected mutation');assert(bowling.replacePhase(phases,'release',[f],99,'right')===phases,'Unexpected mutation');});
+ test('normalization remains consistent across aspect-corrected projections',()=>{const p=fixture(),f=pose.frameMetrics(p,1,0),q=p.map(x=>({...x,x:x.x/1.6})),g=pose.frameMetrics(q,1.6,0);for(const k of keys)near(g[k],f[k]);});
+ return results;
 }
-function runChecks(pose,bowling){
-  const tests=[]; const check=(name,fn)=>{try{fn();tests.push([name,"pass"])}catch(e){tests.push([name,"FAIL: "+e.message])}};const assert=(truth,message)=>{if(!truth)throw Error(message);};
-  check("upright geometrical fixture is measured consistently",()=>{
-    const f=pose.frameMetrics(fixture(0),1,0);assert(f,"Expected frame");assert(Math.abs(f.lean)<1e-6,"Torso lean should be 0");assert(Math.abs(f.lKnee-180)<1e-6,"Straight left knee should be 180 degrees");assert(f.full,"All required joints are visible");
-  });
-  check("missing torso landmarks are rejected",()=>{const p=fixture(0);p[11].visibility=0;assert(pose.frameMetrics(p,1,0)===null,"Expected null");});
-  check("unreliable wrists are not turned into angles",()=>{const f=pose.frameMetrics(fixture(0,.55,.1),1,0);assert(f.rElbow===null&&f.rHigh===null,"Expected unavailable measurements");});
-  check("sparse sample coverage is rejected",()=>{const f=pose.frameMetrics(fixture(0),1,0);let rejected=false;try{pose.summarize([f],20,1,0)}catch(e){rejected=/Not enough usable/.test(e.message)}assert(rejected,"Expected quality gate");});
-  check("multiple athletes are rejected",()=>{const fs=Array.from({length:8},(_,i)=>pose.frameMetrics(fixture(i/10),1,i/10));let rejected=false;try{pose.summarize(fs,8,1,3)}catch(e){rejected=/Multiple people/.test(e.message)}assert(rejected,"Expected multiple-person rejection");});
-  check("release candidates are based on visible wrist height, not ball inference",()=>{const fs=[.55,.45,.08,.52,.65].map((y,i)=>pose.frameMetrics(fixture(i*.25,y),1,i*.25));assert(bowling.releaseCandidate(fs,"right")===2,"Expected highest right wrist sample");const p=bowling.makePhases(fs,"right");assert(p.length===6,"Expected six candidate phases");assert(p.find(x=>x.id==="release").index===2,"Expected release candidate");assert(/not a detected ball release/.test(p.find(x=>x.id==="release").reason),"Expected explanatory limitation");});
-  check("manual phase override records manual provenance",()=>{const fs=[.55,.45,.08,.52,.65].map((y,i)=>pose.frameMetrics(fixture(i*.25,y),1,i*.25));const p=bowling.makePhases(fs,"right");const changed=bowling.replacePhase(p,"release",fs,3,"right");const release=changed.find(x=>x.id==="release");assert(release.index===3&&release.status==="Manually selected","Expected manual selection");assert(p.find(x=>x.id==="release").index===2,"Original phases must remain unchanged");});
-  check("missing bowling wrist yields unavailable phase estimates",()=>{const fs=[.55,.45,.08].map((y,i)=>pose.frameMetrics(fixture(i*.25,y,.1),1,i*.25));const p=bowling.makePhases(fs,"right");assert(p.length===6&&p.every(x=>x.status==="Unavailable"&&x.index===null),"Expected unavailable phases");});
-  return tests;
-}
-const results=runChecks(window.CricPose,window.CricBowling);
-for (const [name,result] of results) console.log(result + ' - ' + name);
-if (results.some(([,result])=>result!=='pass')) process.exitCode=1;
+for(const name of invariantChecks(window.CricPose,window.CricBowling))console.log('pass - '+name);
